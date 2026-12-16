@@ -1,0 +1,9 @@
+result
+result-*
+*.fasl
+*.lx64fsl
+.direnv/
+.notecards/
+bin/notecards
+*.tmp.*
+.nc-*.tmp

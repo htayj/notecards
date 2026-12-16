@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-theme="genera">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xerox NoteCards Browser</title>
+<!-- STYLE -->
+</head>
+<body>
+<header class="topbar">
+  <div class="wordmark">▤ NoteCards <select id="notefile-select" aria-label="NoteFile" disabled></select>
+    <small id="cartulary-status" role="status"></small></div>
+  <label class="theme">Theme <select id="theme"><option value="light">Neutral Light</option><option value="dark">Neutral Dark</option><option value="genera">Symbolics Genera</option><option value="genera-inverted">Genera Inverted</option></select></label>
+  <div class="tools"><button id="auth-toggle" hidden>Unlock</button><button id="new-notefile" hidden disabled>+ New NoteFile</button><button id="new-card" disabled>New Card</button><button id="lint-open">Lint</button><button id="rooms-open">Rooms &amp; Doors</button></div>
+</header>
+<div id="notice" role="status" class="notice" hidden></div>
+<section id="room-panel" class="room-panel" aria-labelledby="room-heading" hidden>
+  <div class="room-heading"><h2 id="room-heading"></h2><button id="room-leave">Leave Room</button></div>
+  <p id="room-notes" class="room-notes" hidden></p>
+  <div id="room-pins" class="room-pins"></div>
+</section>
+<main class="workbench">
+  <aside class="boxes" aria-label="FileBoxes">
+    <h2 class="band">FileBoxes</h2>
+    <div class="side-controls">
+      <div class="badges"><button id="inbox">ToBeFiled (0)</button><button id="orphan-toggle">Orphans (0)</button></div>
+      <div class="badges" id="audience" aria-label="Audience">
+        <button data-audience="all" aria-pressed="true">all</button><button data-audience="agent">agent</button><button data-audience="shared">shared</button><button data-audience="human">human</button>
+      </div>
+      <label for="jump">Quick-Jump <kbd>/</kbd></label><input id="jump" type="search" placeholder="Search cards…" autocomplete="off">
+      <ul id="results" class="tree" hidden></ul>
+    </div>
+    <div id="orphans" class="side-controls" hidden></div>
+    <nav id="box-tree" aria-label="FileBox DAG"></nav>
+  </aside>
+  <section class="browser" aria-label="Graphical Browser">
+    <h2 class="band">Graphical Browser <span id="graph-root"></span></h2>
+    <div class="graph-controls">
+      <label>Layout <select id="layout"><option>Graph</option><option>Lattice</option><option>Compact</option></select></label>
+      <button id="recompute">Recompute</button><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button>
+    </div>
+    <div class="canvas-wrap">
+      <svg id="canvas" aria-label="NoteCards directed graph"></svg>
+      <svg id="minimap" aria-label="Overview minimap"></svg>
+    </div>
+    <div class="legend"><span>━━ structural</span><span>┄┄ semantic</span><span>▣ FileBox</span><span>▤ Card</span><span>◇ Entity</span></div>
+  </section>
+  <article class="inspector" aria-label="Card Inspector">
+    <div id="context-band" class="band">NoteFile</div>
+    <h2 id="card-heading" class="title-band">No card selected</h2>
+    <div class="inspect-controls"><button id="edit-card" disabled>Edit</button><button id="verify-card" disabled>Verify Live</button><button id="focus-card" disabled>Browse From Card</button></div>
+    <div id="card-content" class="card-content">Select a card or FileBox to inspect it.</div>
+    <form id="editor" class="card-content" hidden>
+      <label>Title <input id="edit-title" required maxlength="500"></label>
+      <div id="new-fields">
+        <label>Kind <select id="edit-kind"><option value="card">Card</option><option value="filebox">FileBox</option></select></label>
+        <label>Audience <select id="edit-audience"><option>agent</option><option>shared</option><option>human</option></select></label>
+      </div>
+      <label>Markdown <textarea id="edit-body" rows="14"></textarea></label>
+      <div><button type="submit" id="save-card">Save</button><button type="button" id="cancel-card">Cancel</button></div>
+      <p id="edit-error" role="alert"></p>
+    </form>
+  </article>
+</main>
+<dialog id="lint-drawer"><div class="dialog-head"><h2>Lint</h2><button data-close="lint-drawer">Close</button></div><div class="side-controls"><label><input type="checkbox" id="lint-online"> Verify with Cartulary</label> <button id="lint-run">Run</button><ol id="lint-results"></ol></div></dialog>
+<dialog id="auth-dialog" aria-labelledby="auth-heading">
+  <div class="dialog-head"><h2 id="auth-heading">Unlock authoring</h2><button type="button" data-close="auth-dialog">Cancel</button></div>
+  <form id="auth-form" class="dialog-form">
+    <label>Write token <input id="auth-token" type="password" autocomplete="off" required></label>
+    <button id="auth-submit" type="submit">Unlock</button>
+    <p id="auth-error" class="warning" role="alert" hidden></p>
+  </form>
+</dialog>
+<dialog id="notefile-dialog" aria-labelledby="notefile-heading">
+  <div class="dialog-head"><h2 id="notefile-heading">New NoteFile</h2><button type="button" data-close="notefile-dialog">Cancel</button></div>
+  <form id="notefile-form" class="dialog-form">
+    <label>NoteFile ID <input id="notefile-id" required maxlength="64" placeholder="example-ops"></label>
+    <label>Default Cartulary cluster <input id="notefile-cluster" required></label>
+    <label>Additional allowed clusters <input id="notefile-clusters" placeholder="Optional comma-separated IDs"></label>
+    <label>Description <textarea id="notefile-description" rows="3" maxlength="8192"></textarea></label>
+    <button id="notefile-submit" type="submit">Create NoteFile</button>
+    <p id="notefile-error" class="warning" role="alert" hidden></p>
+  </form>
+</dialog>
+<dialog id="rooms-drawer" aria-labelledby="rooms-heading">
+  <div class="dialog-head"><h2 id="rooms-heading">Rooms &amp; Doors</h2><button data-close="rooms-drawer">Close</button></div>
+  <div class="side-controls">
+    <p id="rooms-status" role="status"></p>
+    <ul id="room-list" class="room-list"></ul>
+    <form id="room-form" class="dialog-form" hidden>
+      <h3 id="room-form-heading">Save this workspace</h3>
+      <p id="room-focus"></p>
+      <label>Room name <input id="room-name" maxlength="100" required></label>
+      <label>Pinned card slugs <input id="room-cards" placeholder="card-one, card-two"></label>
+      <label>Pinned Cartulary QIDs <input id="room-entities" placeholder="cluster#entity"></label>
+      <label>Notes <textarea id="room-input-notes" rows="3" maxlength="8192" placeholder="Optional incident notes"></textarea></label>
+      <div><button id="room-save" type="submit">Save Room</button><button id="room-reset" type="button" hidden>New Room</button></div>
+    </form>
+  </div>
+</dialog>
+<!-- SCRIPT -->
+</body>
+</html>

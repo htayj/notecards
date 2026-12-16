@@ -1,0 +1,65 @@
+# Load the locally built cartulary:latest and notecards:latest images first.
+services:
+  volume-init:
+    image: notecards:latest
+    pull_policy: never
+    user: "0:0"
+    entrypoint: ["/bin/install", "-d", "-m", "0700", "-o", "10001", "-g", "10001", "/cartulary-data", "/notefiles", "/state"]
+    volumes:
+      - cartulary-data:/cartulary-data
+      - notefiles:/notefiles
+      - notecards-state:/state
+
+  cartulary:
+    image: cartulary:latest
+    pull_policy: never
+    depends_on:
+      volume-init:
+        condition: service_completed_successfully
+    environment:
+      CARTULARY_BACKEND: lisp-store
+      CARTULARY_DATA_DIR: /data/cartulary
+      CARTULARY_NOTECARDS_INTERNAL_URL: http://notecards:7071
+      CARTULARY_NOTECARDS_PUBLIC_URL: http://127.0.0.1:7071
+      CARTULARY_NOTECARDS_ALLOWLIST: example-ops
+    ports:
+      - "127.0.0.1:7070:7070"
+    volumes:
+      - cartulary-data:/data/cartulary
+
+  notecards:
+    image: notecards:latest
+    pull_policy: never
+    depends_on:
+      volume-init:
+        condition: service_completed_successfully
+      cartulary:
+        condition: service_started
+    command:
+      - serve
+      - --bind
+      - "0.0.0.0"
+      - --allowed-host
+      - "127.0.0.1:7071"
+      - --allowed-host
+      - "notecards:7071"
+      - --export-requires-token
+      - --cartulary-public-url
+      - "http://127.0.0.1:7070"
+    environment:
+      NOTECARDS_DATA_DIR: /data/notefiles
+      NOTECARDS_STATE_DIR: /state
+      NOTECARDS_DEFAULT_NOTEFILE: example-ops
+      NOTECARDS_GIT_AUTOCOMMIT: "1"
+      NOTECARDS_WRITE_TOKEN: ${NOTECARDS_WRITE_TOKEN:?Set a random token of at least 32 characters}
+      CARTULARY_URL: http://cartulary:7070
+    ports:
+      - "127.0.0.1:7071:7071"
+    volumes:
+      - notefiles:/data/notefiles
+      - notecards-state:/state
+
+volumes:
+  cartulary-data:
+  notefiles:
+  notecards-state:

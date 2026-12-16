@@ -1,0 +1,60 @@
+# OCI vendor false positives for the pinned Nix inputs (x86_64-linux).
+# SHA-256 followed by two spaces and the exact archive member path.
+# These are immutable upstream files: public suffix tables, option/author
+# strings, coincidental binary bytes, documented private IP examples, and
+# public test key fixtures or PEM parser markers. No NoteCards files belong here.
+# Re-review changed content and provenance on dependency or architecture changes.
+9f5902c38b3ead1be4081746473188851c7a740a6ba9712bbbad76b66869bd90  /nix/store/2ahjw3bfpj5bxq1jdfink8hh89mrqwyf-sbcl-2.6.8/lib/sbcl/sbcl.core
+984c9c3e0fc178cb2daa49df9a337d414fb482c6be58601b3bb0de13264a7ede  /nix/store/2ahjw3bfpj5bxq1jdfink8hh89mrqwyf-sbcl-2.6.8/lib/sbcl/src/code/cross-float.lisp
+21ccf302d7650120adf463241e5fd8867e4158913b9764b1e48dc199621d786a  /nix/store/2ahjw3bfpj5bxq1jdfink8hh89mrqwyf-sbcl-2.6.8/lib/sbcl/src/runtime/embedcore-sbcl
+d834df7172457db2cf6d1128fcd2b04cf27e715b4e66d5402b67a953ba04454b  /nix/store/2ahjw3bfpj5bxq1jdfink8hh89mrqwyf-sbcl-2.6.8/lib/sbcl/src/runtime/wrappedcore.o
+78be64fa62a677459c51212be027a0b4e1b1602c0b0497476dfcc91854bfd288  /nix/store/2g4wx72mmrdsgafb81dlsylv2mkkx4a4-sbcl-hunchentoot-v1.3.1/test/test-key-no-password.key
+b0cb791f7386656c57cd44d6f3d5dd17e7b0b39cf448fc0f9aa98005b26850ce  /nix/store/2xra5r1k4jzjwibwaa6hl4vpz2k814wr-source/data/effective_tld_names.dat
+6f6dd330ef429b5b1d2eef6645c484a71e08f8479ec0bd6bb1f524053e3b32e3  /nix/store/8qdw9shgr7dd3315jim8sfva2dnhq86c-gettext-1.0/bin/po-fetch
+2ba57152ce447a8a0dfd4c1988566c368d218236b050a512a4ae187e44f8e9ef  /nix/store/8qdw9shgr7dd3315jim8sfva2dnhq86c-gettext-1.0/lib/libgettextlib-1.0.so
+74e8cd87dfb4e18f29f370da612412f08f607fe8d35637744184fff0b1b388b4  /nix/store/99v13ig4382mngi6ggf0csqi7rfa04j5-findutils-4.11.0/bin/find
+5cd0f9e6eefd50197b3778934b8579bfbc182498455ed29d9744f93e0c29dafc  /nix/store/99v13ig4382mngi6ggf0csqi7rfa04j5-findutils-4.11.0/share/locale/ar/LC_MESSAGES/findutils.mo
+aa02159b1d399bcd627d237a7f50328a4f79ecafee6d035926a81fcbf6875eeb  /nix/store/99v13ig4382mngi6ggf0csqi7rfa04j5-findutils-4.11.0/share/locale/bg/LC_MESSAGES/findutils.mo
+fabf42ddd13fba383e7a9ba8a90eebb456de9f3c3cdc55e3003d39b3df47001c  /nix/store/99v13ig4382mngi6ggf0csqi7rfa04j5-findutils-4.11.0/share/locale/cs/LC_MESSAGES/findutils.mo
+d58a82517f7ad3f5184b36916b3c3e0ffb60513b7bfa7a846cedccd1feb9ac61  /nix/store/99v13ig4382mngi6ggf0csqi7rfa04j5-findutils-4.11.0/share/locale/de/LC_MESSAGES/findutils.mo
+953410b3112d501019435258028e7da629cd9374860894177e411eb0bd53dd8e  /nix/store/99v13ig4382mngi6ggf0csqi7rfa04j5-findutils-4.11.0/share/locale/es/LC_MESSAGES/findutils.mo
+9ac42af3a31f729a46d6d07483b98f633c4d165d6652373f53dda57c22ad8578  /nix/store/99v13ig4382mngi6ggf0csqi7rfa04j5-findutils-4.11.0/share/locale/et/LC_MESSAGES/findutils.mo
+2d6b836d2cc01695f3c8485622a777732241e729f23d699a3e6149e0de128b48  /nix/store/99v13ig4382mngi6ggf0csqi7rfa04j5-findutils-4.11.0/share/locale/fr/LC_MESSAGES/findutils.mo
+65d7e9603ee87421ad8940c43e182eac7cec2f1416b9eb2db20a9b6c443e4c94  /nix/store/99v13ig4382mngi6ggf0csqi7rfa04j5-findutils-4.11.0/share/locale/hr/LC_MESSAGES/findutils.mo
+f31687c0e0bd0f9ea2c058ebb90af4aaf4bb3b60cb21fe79f633c38e79edd88d  /nix/store/99v13ig4382mngi6ggf0csqi7rfa04j5-findutils-4.11.0/share/locale/id/LC_MESSAGES/findutils.mo
+f8b805cb2e674a5f016b4d6f5442ed4f8afa168bbdae39683608cd23ea37d156  /nix/store/99v13ig4382mngi6ggf0csqi7rfa04j5-findutils-4.11.0/share/locale/ko/LC_MESSAGES/findutils.mo
+ed17e50d80188fe4290e3cc6f1b1ea4d33f2d3cc7b15ea15b46bbba69c48d5e6  /nix/store/99v13ig4382mngi6ggf0csqi7rfa04j5-findutils-4.11.0/share/locale/nl/LC_MESSAGES/findutils.mo
+3e29cdc680374126ac9df8a6df5c2f9b3d332c059b80f418950ca59e9e16be87  /nix/store/99v13ig4382mngi6ggf0csqi7rfa04j5-findutils-4.11.0/share/locale/pl/LC_MESSAGES/findutils.mo
+ff6370a9a9d000f0236c95e9015301544d16290691c2368fa91b5f25a3171c42  /nix/store/99v13ig4382mngi6ggf0csqi7rfa04j5-findutils-4.11.0/share/locale/pt/LC_MESSAGES/findutils.mo
+298a6b19f40e792f41fdae6660e8239388cf13bb0248e975e35e75796e31f559  /nix/store/99v13ig4382mngi6ggf0csqi7rfa04j5-findutils-4.11.0/share/locale/pt_BR/LC_MESSAGES/findutils.mo
+b5ed337ee9e90c6b639db9aa6b57ddbf236da0e5d72da64cc1f88a8ea75231b9  /nix/store/99v13ig4382mngi6ggf0csqi7rfa04j5-findutils-4.11.0/share/locale/ro/LC_MESSAGES/findutils.mo
+595445302ac0c3f5239663e781e67c92cf62c2ab8b1f3df1da3693cbe31348f2  /nix/store/99v13ig4382mngi6ggf0csqi7rfa04j5-findutils-4.11.0/share/locale/sv/LC_MESSAGES/findutils.mo
+7cfedd098953a6806ed5a9e72da2631617480e9e38b6a652b46f0f4592f8fdac  /nix/store/99v13ig4382mngi6ggf0csqi7rfa04j5-findutils-4.11.0/share/locale/uk/LC_MESSAGES/findutils.mo
+46d3347c03c3650bcbd2539d38d5030c234815cb39a157fccc23d93252102eb1  /nix/store/99v13ig4382mngi6ggf0csqi7rfa04j5-findutils-4.11.0/share/locale/zh_CN/LC_MESSAGES/findutils.mo
+ff746668d83b207436447179a494e74bcbfae703102b6c1e36a2fde450a1d46f  /nix/store/b8g0didzv422qhw67dh67wldkc9wkpdf-brotli-1.2.0-lib/lib/libbrotlicommon.so.1.2.0
+78be64fa62a677459c51212be027a0b4e1b1602c0b0497476dfcc91854bfd288  /nix/store/b8ihws689w9896d4366wzgl33rch9qrv-sbcl-cl+ssl-20260101-git/test/certs/test-key-no-password.key
+0ae62c699393e01d60d8b7f7f05b313c562d3fd1ea5a04a7d35f5137c64d0d50  /nix/store/b8ihws689w9896d4366wzgl33rch9qrv-sbcl-cl+ssl-20260101-git/test/client-server-private-key.pem
+0f9b8c7fbec8eec12cc0dd3e6ee657ef3fcf344ec172ff4122c6c51a9070ae7c  /nix/store/bmhgnik2zw1n8vvc67p8jnh10i1yhfs7-sbcl-usocket-0.8.9/usocket.fasl
+550614cd61d1eaac8edb1442ed218b69c5675ef4c0ca5dd72f54cf2070ce1a8c  /nix/store/bmhgnik2zw1n8vvc67p8jnh10i1yhfs7-sbcl-usocket-0.8.9/usocket.lisp
+3115e4107c5434a5ed0f5b38b8ba6cfad0cf1c56b5c4b6a36644c955afbb1420  /nix/store/bx7jdvkba26sy20ryr4l617qqmzj9hff-libunistring-1.4.2/lib/libunistring.so.5.2.1
+cffdaa7584377d94bc53b152826287d33123d747407cceb39b329181ce223675  /nix/store/cb987zkxvsv0490753ilrvn5yk7ylgxi-coreutils-9.12/bin/coreutils
+d9abca932065099432bdb38b868e1cf1e8b9fae21d2021efcc46a5d0804d506b  /nix/store/g5dsvkrnwas7i09zqpa7lxwgbnj4jkkd-sbcl-ironclad-v0.61/src/digests/tree-hash.fasl
+78be64fa62a677459c51212be027a0b4e1b1602c0b0497476dfcc91854bfd288  /nix/store/h30qr8f44x11vp79rms5kfin5fk7lvzp-source/test/test-key-no-password.key
+82cc41320f1f9405e75eacc5065e4fc83b9fba40d218b6d147b35678e4906b2c  /nix/store/hy7qsmyk9nbhcylcxbsf2aapsx8c6khb-libssh2-1.11.1/lib/libssh2.so.1.0.1
+550614cd61d1eaac8edb1442ed218b69c5675ef4c0ca5dd72f54cf2070ce1a8c  /nix/store/hzzyaa8x22cqlwnq3y744xasdg0a7745-source/usocket.lisp
+78be64fa62a677459c51212be027a0b4e1b1602c0b0497476dfcc91854bfd288  /nix/store/ig83qai9nspf2xmg0z6ziava826ai15n-source/test/certs/test-key-no-password.key
+0ae62c699393e01d60d8b7f7f05b313c562d3fd1ea5a04a7d35f5137c64d0d50  /nix/store/ig83qai9nspf2xmg0z6ziava826ai15n-source/test/client-server-private-key.pem
+01a09e2210455991de3018ce09a21619ffbe28548ab23ba00a1cb1b2dda7c070  /nix/store/ih3l7c1ixs88i3m4fd6a6m9i2skv3mxk-sbcl-bordeaux-threads-v0.9.4/docs/themes/techdoc/images/screenshot-slide-menu.gif
+a65a2cb9f4ee8ffdc7ef4f0ac600c0bdafb95b7b1ab457188ac610a62f5ad6b3  /nix/store/lazac5vw20j0pyahzbaxz8z8hyf7m9zf-openssl-3.5.9/etc/ssl/openssl.cnf
+a65a2cb9f4ee8ffdc7ef4f0ac600c0bdafb95b7b1ab457188ac610a62f5ad6b3  /nix/store/lazac5vw20j0pyahzbaxz8z8hyf7m9zf-openssl-3.5.9/etc/ssl/openssl.cnf.dist
+65365c4c9a4a6f746d53aadc758ab6b08aa10bb1379fea8ac353e381bca4b62e  /nix/store/m27950v147ga4008dr5xwnjq22ysr49q-publicsuffix-list-0-unstable-2026-09-02/share/publicsuffix/public_suffix_list.dat
+82be25b13d48f0d7b443488fa51f487deb2a7268856c4c2d229a4a14fd53ade3  /nix/store/pqyiidz5mi73wv5f91d48s9plcqyj5bz-glibc-2.44-57/lib/gconv/IBM930.so
+e361ec1deb472650103a5519bb5dcd585f1b5fa9416bddf268325288e16a03b4  /nix/store/pqyiidz5mi73wv5f91d48s9plcqyj5bz-glibc-2.44-57/lib/gconv/IBM939.so
+76c173da0dde267aa8e6a8a95d520af740cb4daf1f8a5665f59b25dc142a0bed  /nix/store/pqyiidz5mi73wv5f91d48s9plcqyj5bz-glibc-2.44-57/lib/gconv/libGB.so
+d09af30e94637d557b5232d550e0e64fccb343799ee32766a797632f0029018d  /nix/store/pqyiidz5mi73wv5f91d48s9plcqyj5bz-glibc-2.44-57/lib/gconv/libISOIR165.so
+e1941ce316bb5b1a987553e67728089475453a5225c24f8a88e8df2c1dccbfc5  /nix/store/pqyiidz5mi73wv5f91d48s9plcqyj5bz-glibc-2.44-57/share/i18n/locales/iso14651_t1_common
+01a09e2210455991de3018ce09a21619ffbe28548ab23ba00a1cb1b2dda7c070  /nix/store/ri467dblz6s38a5kj1h3pf3n04ijar14-source/docs/themes/techdoc/images/screenshot-slide-menu.gif
+86aa5d958a60bf0ab28d9e529191f903b4508f737f6c5667a1643f0bcac3f1b9  /nix/store/rikdila765ysvjq0gvrs7srv34rcinzi-sbcl-iterate-release-d27d7ff4-git/test.lis
+b0cb791f7386656c57cd44d6f3d5dd17e7b0b39cf448fc0f9aa98005b26850ce  /nix/store/wwb0n77bdyd5912l88g3qp0xa1xqayfj-sbcl-quri-20260101-git/data/effective_tld_names.dat
+d095233af0b194a59a2cc0998c107e1ece66498cf154244a3641ac5447bed32b  /nix/store/wwb0n77bdyd5912l88g3qp0xa1xqayfj-sbcl-quri-20260101-git/src/etld.fasl
+86aa5d958a60bf0ab28d9e529191f903b4508f737f6c5667a1643f0bcac3f1b9  /nix/store/xi5whspjwmbg88lwm8drgf3wgjzn7nnb-source/test.lis

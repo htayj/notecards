@@ -1,0 +1,5 @@
+notefile_version: 1
+uid: 01a28096-000c-741c-a2e6-661e0ce0d0a3
+id: example-ops
+default_cluster: acme-infra
+allowed_clusters: [acme-infra]

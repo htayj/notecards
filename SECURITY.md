@@ -1,0 +1,12 @@
+# Security
+
+If you find a vulnerability, please report it privately using GitHub's **Security → Report a vulnerability** if enabled. Otherwise ask for a private contact in a public issue without including credentials, reproduction details, or affected data. Include the version, deployment mode, impact, and a minimal redacted description in the private report.
+
+## Deployment boundary
+
+- The default bind is loopback. On a non-loopback bind, repeat `--allowed-host HOST[:PORT]` for each exact hostname and optional port sent in the `Host` header. This helps prevent DNS rebinding; it is not authentication. Cross-origin browser requests are rejected. Keep the backend private and preserve an allowed `Host` through the reverse proxy.
+- Non-loopback listeners require `--read-only` or a bearer token of at least **32 characters**. Generate a random token (`openssl rand -hex 32`) and inject it as `NOTECARDS_WRITE_TOKEN`; avoid passing it on a command line. Clients send `Authorization: Bearer …`. Keep token files private (`0600`), out of Git and container layers, and redact them from logs.
+- The write token does not protect ordinary reads. Use an access-controlled reverse proxy with TLS (or a private loopback/tunnel connection), and restrict who can reach REST, MCP, and the browser. Configure proxy authentication or network isolation if your prose or metadata is confidential. Do not send bearer tokens across untrusted plaintext links.
+- The embedded browser uses a strict hash-pinned Content Security Policy: do not strip or relax the CSP at the proxy. NoteCards refuses symlinks in protected NoteFile paths; deploy a real data directory or copy a trusted seed into one. Do not treat the NoteFile as a writable mount for untrusted users. Run one writer per NoteFile.
+- `GET /api/v1/notefiles/<id>/export?format=bundle` can disclose the entire Git history, including removed content. If a token is configured on a non-loopback listener, exports require it by default. Set `--export-requires-token` explicitly to enforce this regardless of bind address. Avoid `--allow-public-export` and `NOTECARDS_PUBLIC_EXPORT=1` except on intentionally public corpora. Restrict or block the export route at the proxy if it is not needed. Treat exported bundles and DR mirrors as private copies.
+- Keep `--allow-cartulary-apply` disabled unless you intend approved clients to mutate Cartulary. Audit source, history, build outputs, and examples before publishing; a passing leak audit does not prove the absence of arbitrary secrets.

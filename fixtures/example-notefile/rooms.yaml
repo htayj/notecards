@@ -1,0 +1,10 @@
+rooms:
+  - slug: storage-incident-triage
+    name: Storage incident triage
+    box: storage-ops
+    root: acme-infra#db-primary
+    card: db-primary-recovery
+    pinned_cards: [db-primary-stale-lock, db-primary-recovery]
+    pinned_entities: [acme-infra#db-primary]
+    notes: "Check for a stale lock before escalating."
+    audience: shared

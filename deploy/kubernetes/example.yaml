@@ -1,0 +1,123 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: notecards
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: notecards-auth
+  namespace: notecards
+type: Opaque
+stringData:
+  # Replace before applying; the placeholder does not pass startup validation.
+  write-token: REPLACE_ME
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: notecards-data
+  namespace: notecards
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notecards
+  namespace: notecards
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: notecards
+  template:
+    metadata:
+      labels:
+        app: notecards
+    spec:
+      automountServiceAccountToken: false
+      initContainers:
+        - name: volume-ownership
+          image: registry.example.net/notecards:v0.3.0
+          command: ["/bin/chown", "10001:10001", "/data"]
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      containers:
+        - name: notecards
+          image: registry.example.net/notecards:v0.3.0
+          args:
+            - serve
+            - --bind
+            - "0.0.0.0"
+            - --allowed-host
+            - "127.0.0.1:7071"
+            - --allowed-host
+            - "notecards:7071"
+            - --export-requires-token
+          env:
+            - name: NOTECARDS_DATA_DIR
+              value: /data/notefiles
+            - name: NOTECARDS_STATE_DIR
+              value: /data/state
+            - name: NOTECARDS_GIT_AUTOCOMMIT
+              value: "1"
+            - name: NOTECARDS_WRITE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: notecards-auth
+                  key: write-token
+          ports:
+            - name: http
+              containerPort: 7071
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+              httpHeaders:
+                - name: Host
+                  value: "notecards:7071"
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+              httpHeaders:
+                - name: Host
+                  value: "notecards:7071"
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: notecards-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notecards
+  namespace: notecards
+spec:
+  type: ClusterIP
+  selector:
+    app: notecards
+  ports:
+    - name: http
+      port: 7071
+      targetPort: http
