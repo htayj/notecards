@@ -28,9 +28,9 @@
     token))
 
 (defun make-remote-client (&key url notefile agent)
-  (let* ((base (string-right-trim "/" (or url (uiop:getenvp "NOTECARDS_URL") "http://127.0.0.1:7071")))
-         (id (or notefile (uiop:getenvp "NOTECARDS_NOTEFILE")))
-         (actor (or agent (uiop:getenvp "NOTECARDS_AGENT"))))
+  (let ((base (string-right-trim "/" (or url (uiop:getenvp "NOTECARDS_URL") "http://127.0.0.1:7071")))
+        (id (or notefile (uiop:getenvp "NOTECARDS_NOTEFILE")))
+        (actor (or agent (uiop:getenvp "NOTECARDS_AGENT"))))
     (unless (cl-ppcre:scan "(?i)\\Ahttps?://(?:[a-z0-9.-]+|\\[[a-f0-9:]+\\])(?::[0-9]+)?\\z" base)
       (notecards.core::invalid "remote" "Expected an HTTP(S) origin for NOTECARDS_URL"))
     (when (and id (not (valid-notefile-id-p id))) (notecards.core::invalid "remote" "Invalid NoteFile ID"))
@@ -85,8 +85,10 @@
                            (allow-failure (values body status))
                            (t (when (and (streamp body) (open-stream-p body)) (close body))
                               (notecards.core::invalid "remote" "HTTP ~D: ~A" status
-                                (or (ignore-errors (notecards.ops::json-field (com.inuoe.jzon:parse body) "error"))
-                                    "request failed")))))))))
+                                (or
+                                 ;; mallet:suppress no-ignore-errors -- jzon signals type-error, arithmetic, and decoding errors alongside json-error; any unparseable error body falls back to generic failure
+                                 (ignore-errors (notecards.ops::json-field (com.inuoe.jzon:parse body) "error"))
+                                 "request failed")))))))))
       (send (when authenticate (load-bearer-token)) (not authenticate)))))
 
 (defun read-mcp-line (input)
@@ -135,7 +137,9 @@
                                 (remote-request client :post "/mcp" :query (list (cons "notefile" (remote-client-notefile client)))
                                                 :data line :raw t :allow-failure t :authenticate nil :protocol-version version)
                               (unless (= status 202)
-                                (let ((response (ignore-errors (com.inuoe.jzon:parse body))))
+                                (let ((response
+                                        ;; mallet:suppress no-ignore-errors -- jzon signals type-error and arithmetic errors alongside json-error; any unparseable response falls back to transport error
+                                        (ignore-errors (com.inuoe.jzon:parse body))))
                                   (cond ((or (notecards.ops::json-field response "jsonrpc")
                                              (notecards.cartulary::json-array-p response))
                                          (setf version (or (mcp-negotiated-version request response) version))

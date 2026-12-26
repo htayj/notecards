@@ -84,8 +84,8 @@
       (let ((supersede '("supersede" "old-note" "--by" "new-note" "--apply" "--unjustify-promoted" "--agent" "reviewer")))
         (is (= 1 (wave-cli root (append supersede (list "--expected-old-sha256" (make-string 64 :initial-element #\0))) :client client)))
         (is (equal '(:tell-old) calls))
-        (let* ((out (make-string-output-stream)) (err (make-string-output-stream))
-               (cas (list "--expected-old-sha256" (card-sha256 old) "--expected-new-sha256" (card-sha256 new))))
+        (let ((out (make-string-output-stream)) (err (make-string-output-stream))
+              (cas (list "--expected-old-sha256" (card-sha256 old) "--expected-new-sha256" (card-sha256 new))))
           (is (= 1 (notecards.cli:run-cli (append supersede cas (list "--root" (namestring root)))
                                        :client client :output out :error-output err)))
           (is (equal '(:unjustify :tell-new :tell-old) calls))
@@ -399,9 +399,9 @@
                                                      (list "--root" (namestring root)))
                                          :error-output err)))
             (is (search expected (get-output-stream-string err))))
-    (let* ((server (notecards.serve:start-server root :bind "0.0.0.0" :port 0 :read-only t
+    (let ((server (notecards.serve:start-server root :bind "0.0.0.0" :port 0 :read-only t
                                                 :allowed-hosts '("alias.test" "notes.test:7071")))
-           (host '(("Host" . "alias.test"))))
+          (host '(("Host" . "alias.test"))))
       (unwind-protect
            (progn
              (is (eq t (wave-field (phase-http-json server "/healthz" 200 :headers host) "read_only")))
@@ -447,10 +447,10 @@
   (with-core-root (root)
     (core-box root "contents") (core-box root "to-be-filed" :box "contents")
     (core-box root "sub-box" :box "contents")
-    (let* ((note (core-note root "sample-note" :genre "concept" :status "active" :box "sub-box"
-                            :links (list (wave-link "explains" "lab#hub")) :bindings (list (wave-binding "same"))))
-           (locked (core-note root "locked-note" :read-only-p t))
-           (server (notecards.serve:start-server root :port 0 :client (wave-client) :cartulary-public-url "https://cartulary.example")))
+    (let ((note (core-note root "sample-note" :genre "concept" :status "active" :box "sub-box"
+                           :links (list (wave-link "explains" "lab#hub")) :bindings (list (wave-binding "same"))))
+          (locked (core-note root "locked-note" :read-only-p t))
+          (server (notecards.serve:start-server root :port 0 :client (wave-client) :cartulary-public-url "https://cartulary.example")))
       (unwind-protect
            (progn
              (is (plusp (notecards.serve:server-port server)))
@@ -566,9 +566,9 @@
 (test serve-env-token-verify-and-cli-precedence
   (with-core-root (root)
     (with-phase-env (("NOTECARDS_WRITE_TOKEN" "Env.Token-0123456789abcdefghijklmnop~+/="))
-      (let* ((env-headers '(("Authorization" . "Bearer Env.Token-0123456789abcdefghijklmnop~+/=")))
-             (cli-headers '(("Authorization" . "Bearer cli-token")))
-             (host '( ("Host" . "localhost"))))
+      (let ((env-headers '(("Authorization" . "Bearer Env.Token-0123456789abcdefghijklmnop~+/=")))
+            (cli-headers '(("Authorization" . "Bearer cli-token")))
+            (host '( ("Host" . "localhost"))))
         (with-phase-server (server root :bind "0.0.0.0" :allowed-hosts '("localhost"))
           (is (eq t (wave-field (phase-http-json server "/api/v1/notefile" 200 :headers host) "write_auth_required")))
           (phase-http-json server "/api/v1/auth/verify" 401 :headers host)
@@ -670,12 +670,12 @@
 
 (test serve-normalizes-loaded-rooms
   (with-core-root (root)
-    (let* ((file (merge-pathnames "rooms.yaml" root))
-           (rows (vector '(("slug" . "legacy") ("name" . "Legacy"))
-                         "not a mapping" '(("slug" . "-bad") ("name" . "Bad slug"))
-                         '(("slug" . "bad-pins") ("name" . "Bad pins") ("pinned_cards" . "invalid"))
-                         '(("name" . "Duplicate") ("slug" . "legacy"))))
-           (log (make-string-output-stream)))
+    (let ((file (merge-pathnames "rooms.yaml" root))
+          (rows (vector '(("slug" . "legacy") ("name" . "Legacy"))
+                        "not a mapping" '(("slug" . "-bad") ("name" . "Bad slug"))
+                        '(("slug" . "bad-pins") ("name" . "Bad pins") ("pinned_cards" . "invalid"))
+                        '(("name" . "Duplicate") ("slug" . "legacy"))))
+          (log (make-string-output-stream)))
       (write-file-atomic file (serialize-yaml-document (list (cons "rooms" rows))))
       (let* ((*error-output* log)
              (views (map 'vector #'notecards.serve::room-view (notecards.serve::load-rooms root)))
@@ -735,7 +735,7 @@
                                              :data (wave-object "title" "Edited Git note" "expected_sha256" digest))))
                 (setf digest (wave-field edited "sha256")))
               (head "update" "git-note" (format nil "~A~%" path))
-              (let* ((link (phase-http-json server "/api/v1/link" 200 :method :post :data (wave-object "source" "git-note"
+              (let ((link (phase-http-json server "/api/v1/link" 200 :method :post :data (wave-object "source" "git-note"
                                   "rel" "explains" "target" "lab#hub" "expected_sha256" digest))))
                 (setf digest (wave-field link "sha256")))
               (head "link" "git-note" (format nil "~A~%" path))
@@ -830,7 +830,7 @@
           (let ((safe-directory (format nil "safe.directory=~A" (namestring root))))
             (is (equal (format nil "2~%") (phase-git root "-c" safe-directory "rev-list" "--count" "HEAD")))
             (is (equal "" (phase-git root "-c" safe-directory "status" "--porcelain")))
-            (let* ((old (wave-read-card root "promotion-source")) (new (wave-read-card root "replacement")))
+            (let ((old (wave-read-card root "promotion-source")) (new (wave-read-card root "replacement")))
               (setf (gethash "apply" replace) t (gethash "unjustify_promoted" replace) t
                     (gethash "agent" replace) "reviewer" (gethash "expected_old_sha256" replace) (card-sha256 old)
                     (gethash "expected_new_sha256" replace) (card-sha256 new))

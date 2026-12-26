@@ -154,9 +154,9 @@
           (setf ranked (stable-sort (nreverse ranked) #'< :key #'car))
           ;; Hold back space for warnings and enough for pointers when a
           ;; safety-critical card is too large.
-          (let* ((warning-reserve (if (some (lambda (r) (card-bindings (cdr r))) ranked) (floor budget 6) 0))
-                 (ontology-cap (+ base (floor budget 5)))
-                 (pointer-reserve (floor budget 8)))
+          (let ((warning-reserve (if (some (lambda (r) (card-bindings (cdr r))) ranked) (floor budget 6) 0))
+                (ontology-cap (+ base (floor budget 5)))
+                (pointer-reserve (floor budget 8)))
             (dolist (row ontology)
               (unless (add :ontology row ontology-cap) (setf cut t)))
             (dolist (entry ranked)

@@ -139,8 +139,8 @@
 
 (test core-handles-and-rollback
   (with-core-root (root)
-    (let* ((c (core-note root "primary" :aliases '("old-name") :extra-frontmatter '(("retired_slugs" . #("retired")))))
-           (other (merge-pathnames "cards/cloned.md" root)))
+    (let ((c (core-note root "primary" :aliases '("old-name") :extra-frontmatter '(("retired_slugs" . #("retired")))))
+          (other (merge-pathnames "cards/cloned.md" root)))
       (signals notecards-validation-error (core-box root "old-name"))
       (signals notecards-validation-error (core-box root "retired"))
       (signals notecards-validation-error (core-note root "another" :aliases '("primary")))
@@ -243,8 +243,8 @@
 
 (test core-content-hash-and-read-safety
   (with-core-root (root)
-    (let* ((doc (merge-pathnames "old.md" root)) (cache (cache-db-path-for-root root))
-           (ignored (merge-pathnames ".git/ignored.md" root)))
+    (let ((doc (merge-pathnames "old.md" root)) (cache (cache-db-path-for-root root))
+          (ignored (merge-pathnames ".git/ignored.md" root)))
       (write-file-atomic doc "first") (write-file-atomic ignored "first")
       (sb-posix:symlink (namestring root) (merge-pathnames "loop" root))
       (sb-posix:symlink (namestring doc) (merge-pathnames "linked.md" root))

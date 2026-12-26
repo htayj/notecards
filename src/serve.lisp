@@ -189,9 +189,9 @@
                            (progn (setf (gethash uid seen) t)
                                   (setf (gethash "children" node) (map 'vector #'tree (db-box-children db uid))))))
                      node)))
-          (let* ((contents-tree (when contents (tree contents)))
-                 (roots (remove-if (lambda (b) (or (card-parent-boxes b) (eq b contents))) boxes))
-                 (orphans (db-find-orphans db)))
+          (let ((contents-tree (when contents (tree contents)))
+                (roots (remove-if (lambda (b) (or (card-parent-boxes b) (eq b contents))) boxes))
+                (orphans (db-find-orphans db)))
             (object "contents" (notecards.ops::json-null contents-tree)
                     "boxes" (map 'vector #'tree roots)
                     "orphans" (map 'vector (lambda (c) (served-card-summary server c)) orphans)
@@ -431,12 +431,12 @@
       (when apply-p
         (unless (server-allow-cartulary-apply server) (fail 403 "Cartulary apply is disabled on this server"))
         (write-allowed server))
-      (let* ((ref (local-ref server (field params "ref")))
-             (target (if promote-p (field params target-key) (local-ref server (field params target-key))))
-             (agent (when apply-p
-                      (concatenate 'string "notecards-serve/"
-                                   (notecards.cartulary::checked-agent-id (field params "agent" (or *request-agent* "notecards"))))))
-             (notecards.ops::*git-safe-directory* root))
+      (let ((ref (local-ref server (field params "ref")))
+            (target (if promote-p (field params target-key) (local-ref server (field params target-key))))
+            (agent (when apply-p
+                     (concatenate 'string "notecards-serve/"
+                                  (notecards.cartulary::checked-agent-id (field params "agent" (or *request-agent* "notecards"))))))
+            (notecards.ops::*git-safe-directory* root))
         (json-reply
          (if (not apply-p)
              (if promote-p (build-promote-proposal root ref target :client client)
@@ -463,7 +463,9 @@
   (when (valid-qid-p qid)
     (let* ((registry (server-registry server))
            (matches (remove-if-not (lambda (entry)
-                                     (let ((m (ignore-errors (check-registry-entry registry entry))))
+                                     (let ((m
+                                             ;; mallet:suppress no-ignore-errors -- skip unhealthy NoteFiles when routing a QID
+                                             (ignore-errors (check-registry-entry registry entry))))
                                        (and m (equal (qid-cluster qid) (manifest-default-cluster m)))))
                                    (registry-entries registry))))
       (when (= 1 (length matches)) (notefile-entry-id (first matches))))))
@@ -643,11 +645,11 @@
 
 (defun context-response (server root)
   (request-verb :get)
-  (let* ((format (enumerated-param "format" "json" '("json" "markdown")))
-         (bundle (build-entity-context root (param "qid") :task (param "task" "ops")
-                                       :audience (or (csv-param "audience" +valid-audiences+) '("agent" "shared"))
-                                       :max-tokens (int-param "max_tokens" 1200 100000)
-                                       :offline (bool-param "offline") :client (server-client server))))
+  (let ((format (enumerated-param "format" "json" '("json" "markdown")))
+        (bundle (build-entity-context root (param "qid") :task (param "task" "ops")
+                                      :audience (or (csv-param "audience" +valid-audiences+) '("agent" "shared"))
+                                      :max-tokens (int-param "max_tokens" 1200 100000)
+                                      :offline (bool-param "offline") :client (server-client server))))
     (if (equal format "json") (json-reply (context-bundle->json-hash bundle))
         (plain-reply (format-context-markdown bundle) "text/markdown"))))
 

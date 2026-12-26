@@ -88,6 +88,7 @@
 
 (defun feed-timestamp (value)
   (when (stringp value)
+    ;; mallet:suppress no-ignore-errors -- local-time signals unexported invalid-time-specification alongside invalid-timestring
     (ignore-errors (local-time:parse-timestring value :allow-missing-elements nil))))
 
 (defun cartulary-review-feed (client cluster &key since after-id (max-pages 1000) (limit 200))

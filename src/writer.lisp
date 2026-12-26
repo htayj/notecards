@@ -161,10 +161,10 @@
     (with-workspace-lock (dir)
       (require-index dir)
       (with-cache-db (db dir)
-        (let* ((record (or card (apply #'make-card-record :slug (or slug (slugify-title (or title "")))
-                                        (alexandria:remove-from-plist args :slug :box :card))))
-               (default-box (and (null card) (equal kind "card") (null filed-in)
-                                 (not (member :filed-in args)) (db-get-card db "to-be-filed") "to-be-filed")))
+        (let ((record (or card (apply #'make-card-record :slug (or slug (slugify-title (or title "")))
+                                       (alexandria:remove-from-plist args :slug :box :card))))
+              (default-box (and (null card) (equal kind "card") (null filed-in)
+                                (not (member :filed-in args)) (db-get-card db "to-be-filed") "to-be-filed")))
           (when (or box default-box)
             (if (equal "filebox" (card-kind record)) (setf (card-parent-boxes record) (list box))
                 (setf (card-filed-in record) (list (or box default-box)))))
@@ -240,8 +240,8 @@
 
 (defun extract-section-diff (path section &key genre)
   "Return an addition-only unified diff and proposed draft; do no file I/O except reading PATH."
-  (let* ((text (read-utf8 path)) (title (trim-space (cl-ppcre:regex-replace "^## +" section "")))
-         (start nil) (end nil))
+  (let ((text (read-utf8 path)) (title (trim-space (cl-ppcre:regex-replace "^## +" section "")))
+        (start nil) (end nil))
     (map-prose-lines
      (lambda (line pos)
        (when (and (not end) (matches "^#{1,2} +" line))

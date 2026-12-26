@@ -116,7 +116,10 @@
                                      (every (lambda (v) (or (null v) (stringp v))) (nthcdr 6 values))
                                      (member (nth 10 values) '("pending" "committed" "superseded" "failed") :test #'equal)
                                      (stringp (nth 11 values)) (stringp (nth 12 values))
-                                     (or (null detail) (hash-table-p (ignore-errors (com.inuoe.jzon:parse detail)))))
+                                     (or (null detail)
+                                         (hash-table-p
+                                          ;; mallet:suppress no-ignore-errors -- jzon signals type-error and arithmetic errors alongside json-error; any unparseable detail_json is invalid
+                                          (ignore-errors (com.inuoe.jzon:parse detail)))))
                           (invalid "receipts" "Invalid or duplicate receipt at row ~D" i))
                         (setf (gethash id seen) t)
                         values)))

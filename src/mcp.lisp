@@ -147,6 +147,7 @@
              (let ((data (notecards.ops::card-json card :body t)))
                (when raw
                  (let ((text (or (sqlite:execute-single db "SELECT raw FROM card_sources WHERE uid=?" (card-uid card))
+                                 ;; mallet:suppress no-ignore-errors -- any read or path failure falls through to the exact-source conflict error below
                                  (ignore-errors
                                    (let* ((dir (notecards.core::root-dir root))
                                           (path (notecards.core::safe-writer-path dir (card-rel-path card))))
@@ -267,7 +268,7 @@
                                             (remove "notecards_write" (tool-descriptions tool-handler) :test #'equal :key (lambda (tool) (arg tool "name")))
                                             (tool-descriptions tool-handler))))
                           ((equal method "tools/call")
-                           (let* ((name (arg params "name")) (args (arg params "arguments" (obj))))
+                           (let ((name (arg params "name")) (args (arg params "arguments" (obj))))
                              (unless (or (member name +mcp-tool-names+ :test #'equal)
                                          (and tool-handler (equal name "notecards_notefiles")))
                                (bad-argument "Unknown tool ~A" name))

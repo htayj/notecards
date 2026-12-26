@@ -46,7 +46,7 @@
 (defun check-registry-entry (registry entry)
   (when (notefile-entry-error entry)
     (notecards.core::invalid "manifest" "~A; repair the NoteFile and restart the server" (notefile-entry-error entry)))
-  (let* ((registered (notefile-entry-manifest entry)) (dir (notefile-entry-root entry)))
+  (let ((registered (notefile-entry-manifest entry)) (dir (notefile-entry-root entry)))
     (unless (and (real-directory-p dir) (equal dir (truename dir)))
       (notecards.core::invalid "manifest" "NoteFile directory moved: ~A" dir))
     (let ((current (checked-manifest dir (and (notefile-registry-data-dir registry) (manifest-id registered)))))
@@ -100,7 +100,9 @@
 
 (defun git-head (root)
   (when (real-directory-p (merge-pathnames ".git/" root))
-    (let ((out (ignore-errors (git-command root "rev-parse" "--verify" "HEAD"))))
+    (let ((out
+            ;; mallet:suppress no-ignore-errors -- git may be absent on PATH or have an unborn HEAD; return nil on any failure
+            (ignore-errors (git-command root "rev-parse" "--verify" "HEAD"))))
       (when out (notecards.core::trim-space (string-right-trim '(#\Newline) out))))))
 
 (defun seed-notefile (dir id cluster clusters description author)
