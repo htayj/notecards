@@ -22,6 +22,8 @@
         bordeaux-threads
         local-time
       ]);
+      mallet = pkgs.callPackage ./nix/mallet.nix { };
+      hasMallet = system == "x86_64-linux";
       tools = [
         lisp
         pkgs.sqlite
@@ -31,7 +33,7 @@
         pkgs.git
         pkgs.nodejs
         pkgs.binutils
-      ];
+      ] ++ pkgs.lib.optional hasMallet mallet;
       notecardsBin = pkgs.stdenv.mkDerivation {
         pname = "notecards";
         version = "0.3.0";
@@ -74,7 +76,7 @@
               revision = self.rev or self.dirtyRev or "unknown";
             };
             default = notecardsBin;
-          };
+          } // pkgs.lib.optionalAttrs hasMallet { inherit mallet; };
           devShells.default = pkgs.mkShell { packages = tools; };
         };
     in {

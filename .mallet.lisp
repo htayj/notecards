@@ -1,0 +1,2 @@
+(:mallet-config
+ (:extends :default))

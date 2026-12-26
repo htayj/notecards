@@ -5,15 +5,20 @@ SUITE="${1:-all}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 case "$SUITE" in
+  lint)    exec "${ROOT}/scripts/lint.sh" ;;
   all)     SYM="notecards.tests:notecards-suite" ;;
   core)    SYM="notecards.tests:core-suite" ;;
   cli-mcp) SYM="notecards.tests:cli-mcp-suite" ;;
   multi-remote) SYM="notecards.tests:multi-remote-suite" ;;
   *)
-    echo "Usage: $0 [all|core|cli-mcp|multi-remote]" >&2
+    echo "Usage: $0 [all|lint|core|cli-mcp|multi-remote]" >&2
     exit 2
     ;;
 esac
+
+if [[ "$SUITE" == "all" ]]; then
+  "${ROOT}/scripts/lint.sh"
+fi
 
 exec sbcl --noinform --non-interactive \
   --eval '(require :asdf)' \
