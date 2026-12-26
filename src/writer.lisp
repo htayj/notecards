@@ -86,7 +86,7 @@
              (unwind-protect (sb-posix:fsync parent) (sb-posix:close parent)))
            target)
       (when fd (sb-posix:close fd))
-      (when temp (ignore-errors (sb-posix:unlink temp))))))
+      (when temp (handler-case (sb-posix:unlink temp) (sb-posix:syscall-error () nil))))))
 
 (defun save-promotion-receipts (db root)
   (let ((path (merge-pathnames "receipts.yaml" root)))

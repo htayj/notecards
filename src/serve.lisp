@@ -91,7 +91,8 @@
 (defun int-param (name default ceiling)
   (let ((value (param name)))
     (if (null value) default
-        (or (let ((n (ignore-errors (parse-integer value)))) (when (and n (<= 0 n ceiling)) n))
+        (or (let ((n (handler-case (parse-integer value) (parse-error () nil))))
+              (when (and n (<= 0 n ceiling)) n))
             (fail 400 (format nil "~A must be an integer between 0 and ~D" name ceiling))))))
 (defun csv-param (name valid)
   (let ((raw (param name)))
@@ -205,9 +206,10 @@
       (fail 415 "Content-Type must be application/json"))
     ;; Use a length limit before Hunchentoot materializes the request body.
     (when (hunchentoot:header-in* :transfer-encoding) (fail 411 "Content-Length is required"))
-    (unless (and length (not (minusp (or (ignore-errors (parse-integer length)) -1))))
-      (fail 411 "Content-Length is required"))
-    (when (> (parse-integer length) 1048576) (fail 413 "request body exceeds 1 MiB"))
+    (let ((bytes (when length (handler-case (parse-integer length) (parse-error () nil)))))
+      (unless (and bytes (not (minusp bytes)))
+        (fail 411 "Content-Length is required"))
+      (when (> bytes 1048576) (fail 413 "request body exceeds 1 MiB")))
     (handler-case (com.inuoe.jzon:parse (hunchentoot:raw-post-data :force-text t))
       (error () (fail 400 "invalid JSON body")))))
 

@@ -325,11 +325,23 @@
   (let ((auth (hunchentoot:header-in* :authorization)))
     (setf (hunchentoot:content-type*) "application/json")
     (cond ((equal (hunchentoot:script-name*) "/mcp")
-           (let* ((msg (com.inuoe.jzon:parse (hunchentoot:raw-post-data :force-text t)))
-                  (result (if (equal "initialize" (wave-field msg "method"))
-                              (wave-object "protocolVersion" "2025-03-26")
-                              (wave-object "version" (hunchentoot:header-in* :mcp-protocol-version) "auth" auth))))
-             (com.inuoe.jzon:stringify (wave-object "jsonrpc" "2.0" "id" (wave-field msg "id") "result" result))))
+           (if (equal (hunchentoot:get-parameter "notefile") "overflow")
+               (progn (setf (hunchentoot:return-code*) 502) "1e999")
+               (let* ((msg (com.inuoe.jzon:parse (hunchentoot:raw-post-data :force-text t)))
+                      (result (if (equal "initialize" (wave-field msg "method"))
+                                  (wave-object "protocolVersion" "2025-03-26")
+                                  (wave-object "version" (hunchentoot:header-in* :mcp-protocol-version) "auth" auth))))
+                 (com.inuoe.jzon:stringify (wave-object "jsonrpc" "2.0" "id" (wave-field msg "id") "result" result)))))
+          ((equal (hunchentoot:script-name*) "/err-json")
+           (setf (hunchentoot:return-code*) 403)
+           "{\"error\":\"denied by policy\"}")
+          ((equal (hunchentoot:script-name*) "/err-big")
+           (setf (hunchentoot:return-code*) 403)
+           "1e999")
+          ((equal (hunchentoot:script-name*) "/err-bad-utf8")
+           (setf (hunchentoot:return-code*) 403
+                 (hunchentoot:content-type*) "application/octet-stream")
+           (make-array 2 :element-type '(unsigned-byte 8) :initial-contents '(#xff #xfe)))
           ((search "/export" (hunchentoot:script-name*))
            (setf (hunchentoot:return-code*) 302
                  (hunchentoot:header-out :location) "/wrong")
@@ -396,3 +408,48 @@
       (is (not (search sink html :test #'char-equal))))
     (is (not (search "unsafe-inline" csp)))
     (is (search "script-src 'self' 'sha256-" csp))))
+
+(test git-head-returns-nil-when-git-is-missing
+  (with-core-root (root)
+    (phase-git root "init" "-q" "-b" "main")
+    (phase-commit root)
+    (is (stringp (notecards.serve::git-head root)))
+    (let ((saved-path (uiop:getenv "PATH")))
+      (unwind-protect
+           (progn
+             (sb-posix:setenv "PATH" "/nonexistent" 1)
+             (is (null (notecards.serve::git-head root))))
+        (if saved-path
+            (sb-posix:setenv "PATH" saved-path 1)
+            (sb-posix:unsetenv "PATH"))))))
+
+(test malformed-json-bodies-and-receipts-are-handled
+  (with-core-root (root)
+    (let ((uid (make-uuid-v7)))
+      (dolist (detail '("1e999" "{\"a\":1e999}"))
+        (write-file-atomic
+         (merge-pathnames "receipts.yaml" root)
+         (format nil "receipts:~%  - op_id: \"~A\"~%    card_uid: \"~A\"~%    card_slug: \"a-b\"~%    git_rev: \"abc\"~%    cluster_id: \"lab\"~%    cluster_version: 1~%    fact_id: null~%    justification_id: null~%    actor: null~%    disposition: null~%    status: \"pending\"~%    created_at: \"x\"~%    updated_at: \"x\"~%    detail_json: ~A~%"
+                 uid uid (com.inuoe.jzon:stringify detail)))
+        (signals notecards-validation-error (notecards.core::load-receipt-rows root)))))
+  (let* ((server (hunchentoot:start (make-instance 'remote-test-acceptor :address "127.0.0.1" :port 0 :access-log-destination nil)))
+         (url (format nil "http://127.0.0.1:~D" (hunchentoot:acceptor-port server)))
+         (client (notecards.client:make-remote-client :url url :notefile "overflow")))
+    (unwind-protect
+         (progn
+           (dolist (stream '(nil t))
+             (dolist (case '(("/err-json" . "HTTP 403: denied by policy")
+                             ("/err-big" . "HTTP 403: request failed")
+                             ("/err-bad-utf8" . "HTTP 403: request failed")))
+               (let ((caught (handler-case
+                                 (progn (notecards.client:remote-request client :get (car case) :stream stream :authenticate nil) nil)
+                               (notecards-validation-error (e) (princ-to-string e)))))
+                 (is (and (stringp caught) (search (cdr case) caught))
+                     "Expected ~S for stream=~S ~A, got ~S" (cdr case) stream (car case) caught))))
+           (let ((out (make-string-output-stream)))
+             (is (= 0 (notecards.client:remote-mcp-stdio client
+                        (make-string-input-stream (format nil "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}~%")) out)))
+             (let ((reply (com.inuoe.jzon:parse (get-output-stream-string out))))
+               (is (= -32000 (wave-field (wave-field reply "error") "code")))
+               (is (search "HTTP 502: request failed" (wave-field (wave-field reply "error") "message"))))))
+      (hunchentoot:stop server :soft t))))
